@@ -1,0 +1,11 @@
+[core]
+	repositoryformatversion = 0
+	filemode = true
+	bare = false
+	logallrefupdates = true
+[user]
+	name = shahrulaqil06-stack
+	email = shahrulaqil06-stack@users.noreply.github.com
+[remote "origin"]
+	url = https://github.com/shahrulaqil06-stack/ECRL-station-game.git
+	fetch = +refs/heads/*:refs/remotes/origin/*
