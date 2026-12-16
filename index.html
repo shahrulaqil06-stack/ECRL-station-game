@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>ECRL: The Driver Experience — 3D Malaysian Railway Simulator</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c274e'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='40' fill='%2329bae8'%3E%E2%9C%BF%3C/text%3E%3C/svg%3E"
+    />
+    <meta
+      name="description"
+      content="Experience driving a 6-car high-speed electric passenger train across Malaysian tropical viaducts, river bridges, tunnels, and stations in ECRL: The Driver Experience."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main id="simulator-root">
+      <!-- 3D Three.js Viewport Canvas Container -->
+      <div id="canvas-container" aria-label="3D Train Simulator Viewport"></div>
+
+      <!-- MAIN MENU OVERLAY -->
+      <section id="main-menu-screen" class="overlay-screen active" aria-labelledby="game-main-title">
+        <div class="menu-shell">
+          <header class="brand-header">
+            <div class="brand-emblem-row">
+              <span class="ecrl-flower-icon" aria-hidden="true">✿</span>
+              <span class="brand-kicker">EAST COAST RAIL LINK • 3D RAILWAY SIMULATOR</span>
+            </div>
+            <h1 id="game-main-title">ECRL: THE DRIVER EXPERIENCE</h1>
+            <p class="brand-lead">
+              Command a 6-car electric passenger EMU across Malaysian tropical viaducts, river truss
+              bridges, mountain tunnels, and modern elevated stations.
+            </p>
+          </header>
+
+          <nav class="main-menu-nav" aria-label="Primary Game Modes">
+            <button id="btn-menu-career" class="menu-btn primary" type="button">
+              <span class="btn-label">START CAREER</span>
+              <span class="btn-sub">Mission progression, timetable targets &amp; 100-pt driver rating</span>
+            </button>
+            <button id="btn-menu-freedrive" class="menu-btn" type="button">
+              <span class="btn-label">FREE DRIVE</span>
+              <span class="btn-sub">Open 160 km/h corridor driving with optional station stops</span>
+            </button>
+            <button id="btn-menu-howto" class="menu-btn" type="button">
+              <span class="btn-label">HOW TO PLAY</span>
+              <span class="btn-sub">Traction notches, braking curve, cameras &amp; station alignment</span>
+            </button>
+            <button id="btn-menu-settings" class="menu-btn" type="button">
+              <span class="btn-label">SETTINGS</span>
+              <span class="btn-sub">Graphics quality, Web Audio levels, sensitivity &amp; fullscreen</span>
+            </button>
+            <button id="btn-menu-about" class="menu-btn" type="button">
+              <span class="btn-label">ABOUT</span>
+              <span class="btn-sub">Simulation architecture &amp; illustrative route disclaimer</span>
+            </button>
+          </nav>
+        </div>
+      </section>
+
+      <!-- CAREER MISSION SELECTION SCREEN -->
+      <section id="career-screen" class="overlay-screen" aria-labelledby="career-title">
+        <div class="modal-panel wide">
+          <div class="modal-top-bar">
+            <div>
+              <span class="section-tag">CAREER MODE • ROUTE &amp; MISSION BRIEFING</span>
+              <h2 id="career-title">Select Driving Assignment</h2>
+            </div>
+            <button id="btn-career-back" class="ghost-btn" type="button">← MAIN MENU</button>
+          </div>
+
+          <div class="route-banner" id="career-route-summary"></div>
+
+          <div class="career-grid">
+            <div id="mission-list" class="mission-list" role="listbox" aria-label="Available Missions"></div>
+            <div id="mission-detail-card" class="mission-detail-card"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW TO PLAY MODAL -->
+      <section id="howto-screen" class="overlay-screen" aria-labelledby="howto-title">
+        <div class="modal-panel wide">
+          <div class="modal-top-bar">
+            <div>
+              <span class="section-tag">DRIVER OPERATING MANUAL</span>
+              <h2 id="howto-title">How to Operate the ECRL EMU</h2>
+            </div>
+            <button id="btn-howto-close" class="ghost-btn" type="button">CLOSE ✕</button>
+          </div>
+
+          <div class="manual-columns">
+            <div class="manual-block">
+              <h3>Desktop Keyboard Controls</h3>
+              <ul class="key-list">
+                <li><kbd>W</kbd> / <kbd>↑</kbd> <span>Step up Power (P1–P5) or release Brake</span></li>
+                <li><kbd>S</kbd> / <kbd>↓</kbd> <span>Reduce Power toward P0</span></li>
+                <li><kbd>Space</kbd> <span>Apply Service Brake (B1–B5)</span></li>
+                <li><kbd>N</kbd> <span>Neutral / Coasting (P0, B0)</span></li>
+                <li><kbd>E</kbd> <span>Emergency Brake (Maximum Deceleration)</span></li>
+                <li><kbd>D</kbd> <span>Manual Door Open / Close at Station</span></li>
+                <li><kbd>1</kbd>–<kbd>4</kbd> / <kbd>C</kbd> <span>Switch or Cycle 4 Camera Views</span></li>
+                <li><kbd>ESC</kbd> <span>Pause / Resume Simulation</span></li>
+              </ul>
+            </div>
+
+            <div class="manual-block">
+              <h3>Braking &amp; Precision Station Stops</h3>
+              <p>
+                A 310-tonne 6-car electric train carries significant momentum. Releasing power to
+                <strong>P0 / Neutral</strong> allows the train to coast with minimal speed loss.
+              </p>
+              <ul class="bullet-guide">
+                <li><strong>2.0 km out:</strong> Reduce power to P0 and let speed settle below 120 km/h.</li>
+                <li><strong>800 m – 500 m out:</strong> Apply <strong>B3–B4</strong> service braking smoothly down to 45 km/h.</li>
+                <li><strong>100 m – Arrival Zone:</strong> Feather <strong>B1–B2</strong> to halt the front cab nose right at the cyan <strong>STOP 6-CAR</strong> marker (±1.5 m for full 30 points).</li>
+                <li><strong>Boarding Sequence:</strong> Once stopped in zone, doors slide open automatically (or via <kbd>D</kbd>), passengers alight and board, and doors close for departure.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS MODAL -->
+      <section id="settings-screen" class="overlay-screen" aria-labelledby="settings-title">
+        <div class="modal-panel">
+          <div class="modal-top-bar">
+            <div>
+              <span class="section-tag">SIMULATOR CONFIGURATION</span>
+              <h2 id="settings-title">Settings</h2>
+            </div>
+            <button id="btn-settings-close" class="ghost-btn" type="button">SAVE &amp; CLOSE ✕</button>
+          </div>
+
+          <div class="settings-form">
+            <label class="setting-row" for="select-graphics">
+              <span>Graphics Quality</span>
+              <select id="select-graphics">
+                <option value="low">Low (Mobile Battery Saver)</option>
+                <option value="medium">Medium (Balanced)</option>
+                <option value="high">High (Full Shadows &amp; Rainforest)</option>
+              </select>
+            </label>
+
+            <label class="setting-row" for="range-sound">
+              <span>Train &amp; PA Sound Volume</span>
+              <input id="range-sound" type="range" min="0" max="100" value="75" />
+            </label>
+
+            <label class="setting-row" for="range-music">
+              <span>Ambient Music Volume</span>
+              <input id="range-music" type="range" min="0" max="100" value="35" />
+            </label>
+
+            <label class="setting-row" for="check-mute">
+              <span>Mute All Audio</span>
+              <input id="check-mute" type="checkbox" />
+            </label>
+
+            <label class="setting-row" for="range-cam-sens">
+              <span>Camera Look Sensitivity</span>
+              <input id="range-cam-sens" type="range" min="40" max="200" value="100" />
+            </label>
+
+            <label class="setting-row" for="range-ctrl-sens">
+              <span>Hold-Button Control Repeat Speed</span>
+              <input id="range-ctrl-sens" type="range" min="50" max="180" value="100" />
+            </label>
+
+            <label class="setting-row" for="check-hud">
+              <span>Show Driving HUD</span>
+              <input id="check-hud" type="checkbox" checked />
+            </label>
+
+            <div class="setting-row">
+              <span>Display Mode</span>
+              <button id="btn-fullscreen" class="ghost-btn" type="button">TOGGLE FULLSCREEN</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABOUT MODAL -->
+      <section id="about-screen" class="overlay-screen" aria-labelledby="about-title">
+        <div class="modal-panel">
+          <div class="modal-top-bar">
+            <div>
+              <span class="section-tag">PROJECT INFORMATION</span>
+              <h2 id="about-title">About ECRL: The Driver Experience</h2>
+            </div>
+            <button id="btn-about-close" class="ghost-btn" type="button">CLOSE ✕</button>
+          </div>
+          <div class="about-copy">
+            <p>
+              <strong>ECRL: The Driver Experience</strong> is an interactive 3D browser railway
+              simulator built with Three.js, TypeScript, and Web Audio API. It celebrates modern
+              Malaysian electric rail travel across tropical rainforests, elevated concrete viaducts,
+              river crossings, tunnels, and stations.
+            </p>
+            <p class="disclaimer-box">
+              <strong>Simulation Disclaimer:</strong> All station layouts, distances, schedules,
+              traction physics, and signalling parameters in this simulator are simplified,
+              configurable illustrative models designed for entertainment and educational gameplay.
+              They do not represent official Malaysia Rail Link (MRL) or East Coast Rail Link
+              engineering or operational specifications.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- DRIVING HUD (ACTIVE DURING GAMEPLAY) -->
+      <section id="driving-hud" class="driving-hud hidden" aria-label="Train Driving Heads-Up Display">
+        <!-- TOP TELEMETRY BAR -->
+        <header class="hud-top-bar">
+          <div class="hud-brand-mode">
+            <span id="hud-mode-badge" class="mode-badge">CAREER • M01</span>
+            <div class="journey-timer-block">
+              <span class="hud-micro-label">ELAPSED</span>
+              <span id="hud-timer" class="mono-val">00:00</span>
+            </div>
+          </div>
+
+          <div class="hud-station-card">
+            <div class="station-header-row">
+              <div>
+                <span class="hud-micro-label">NEXT STATION</span>
+                <div id="hud-next-station" class="station-name-val">WAKAF BHARU</div>
+              </div>
+              <div class="station-dist-box">
+                <span class="hud-micro-label">DISTANCE</span>
+                <div id="hud-station-distance" class="dist-val mono-val">5.60 km</div>
+              </div>
+            </div>
+            <div class="progress-track" aria-label="Journey Progress">
+              <div id="hud-progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="hud-top-actions">
+            <div class="camera-bar" role="group" aria-label="Camera Views">
+              <button id="btn-cam-1" class="cam-pill active" data-cam="1" type="button" title="Driver Cab View (1)">
+                1 <span>CAB</span>
+              </button>
+              <button id="btn-cam-2" class="cam-pill" data-cam="2" type="button" title="Side Tracking View (2)">
+                2 <span>SIDE</span>
+              </button>
+              <button id="btn-cam-3" class="cam-pill" data-cam="3" type="button" title="Passenger Cabin View (3)">
+                3 <span>CABIN</span>
+              </button>
+              <button id="btn-cam-4" class="cam-pill" data-cam="4" type="button" title="External Chase View (4)">
+                4 <span>EXT</span>
+              </button>
+              <button id="btn-cam-cycle" class="cam-pill cycle-only" type="button" title="Cycle Camera (C)">
+                ⟳
+              </button>
+            </div>
+            <button id="btn-hud-mute" class="icon-btn" type="button" title="Toggle Audio">🔊</button>
+            <button id="btn-hud-pause" class="icon-btn pause-btn" type="button" title="Pause (ESC)">
+              ❚❚ PAUSE
+            </button>
+          </div>
+        </header>
+
+        <!-- ALERTS, DISTANCE MILESTONES, STOPPING ALIGNMENT & PA SUBTITLES -->
+        <div class="hud-center-notifications">
+          <div id="hud-warning-banner" class="warning-banner hidden" role="alert"></div>
+          <div id="hud-milestone-banner" class="milestone-banner hidden"></div>
+
+          <!-- Precision Station Stopping Guide (Visible within 380m of station) -->
+          <div id="hud-stop-guide" class="stop-guide-card hidden">
+            <div class="stop-guide-top">
+              <span>PLATFORM STOPPING ALIGNMENT</span>
+              <span id="hud-stop-offset-text" class="mono-val">-120.0 m</span>
+            </div>
+            <div class="stop-meter-bar">
+              <div class="stop-zone-band"></div>
+              <div class="stop-perfect-tick"></div>
+              <div id="hud-stop-train-dot" class="stop-train-dot"></div>
+            </div>
+          </div>
+
+          <div id="hud-pa-subtitle" class="pa-subtitle hidden"></div>
+        </div>
+
+        <!-- BOTTOM OPERATOR CONTROL DECK (RESPONSIVE DESKTOP & TOUCHSCREEN) -->
+        <footer class="hud-bottom-deck">
+          <!-- LEFT: TRACTION & BRAKE TOUCH/CLICK CONTROLS -->
+          <div class="control-cluster traction-cluster">
+            <div class="notch-readout-row">
+              <div class="notch-box power-box">
+                <span class="hud-micro-label">POWER</span>
+                <span id="hud-power-notch" class="notch-val mono-val">P0</span>
+              </div>
+              <div class="notch-box brake-box">
+                <span class="hud-micro-label">BRAKE</span>
+                <span id="hud-brake-notch" class="notch-val mono-val">B3</span>
+              </div>
+              <div class="notch-box cam-mode-box">
+                <span class="hud-micro-label">VIEW</span>
+                <span id="hud-camera-label" class="cam-mode-text">CAM 1 • DRIVER CAB</span>
+              </div>
+            </div>
+
+            <div class="touch-pad-grid">
+              <button id="btn-ctrl-power-up" class="ctrl-btn pwr-up" type="button">
+                ▲ POWER +
+              </button>
+              <button id="btn-ctrl-brake-up" class="ctrl-btn brk-up" type="button">
+                ■ BRAKE +
+              </button>
+              <button id="btn-ctrl-power-down" class="ctrl-btn pwr-dn" type="button">
+                ▼ POWER −
+              </button>
+              <button id="btn-ctrl-neutral" class="ctrl-btn neutral" type="button">
+                ● NEUTRAL
+              </button>
+              <button id="btn-ctrl-eb" class="ctrl-btn eb-btn" type="button">
+                ⚠ EMERG BRAKE
+              </button>
+            </div>
+          </div>
+
+          <!-- CENTER: DIGITAL SPEEDOMETER & LIMIT ENVELOPE -->
+          <div class="speedometer-cluster">
+            <div class="speed-gauge-wrap">
+              <div class="speed-limit-ring" id="hud-limit-badge" title="Maximum Permitted Speed">
+                <span id="hud-max-speed">160</span>
+              </div>
+              <div class="digital-speed-box">
+                <div id="hud-speed-value" class="speed-digits mono-val">000</div>
+                <div class="speed-unit">KM/H</div>
+              </div>
+            </div>
+            <div class="speed-bar-outer">
+              <div id="hud-speed-bar-fill" class="speed-bar-fill"></div>
+            </div>
+            <div class="telemetry-sub-row mono-val">
+              <span id="hud-est-stop">B4 STOP: 0 m</span>
+              <span id="hud-zone-label">KOTA BHARU STATION</span>
+            </div>
+          </div>
+
+          <!-- RIGHT: DOOR & PASSENGER MANAGEMENT -->
+          <div class="control-cluster door-cluster">
+            <div class="door-status-header">
+              <div>
+                <span class="hud-micro-label">DOOR STATUS</span>
+                <div id="hud-door-status" class="door-badge closed">CLOSED</div>
+              </div>
+              <div class="pax-counter">
+                <span class="hud-micro-label">ONBOARD PAX</span>
+                <div id="hud-pax-count" class="mono-val pax-val">42</div>
+              </div>
+            </div>
+            <div id="hud-sequence-status" class="sequence-status-line">
+              Doors locked • Release brake &amp; apply Power to depart
+            </div>
+            <button id="btn-ctrl-doors" class="ctrl-btn door-btn" type="button">
+              ⇄ OPEN / CLOSE DOORS [D]
+            </button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- PAUSE OVERLAY -->
+      <section id="pause-screen" class="overlay-screen" aria-labelledby="pause-title">
+        <div class="modal-panel compact">
+          <span class="section-tag">SIMULATION PAUSED</span>
+          <h2 id="pause-title">Journey Paused</h2>
+          <div class="pause-actions">
+            <button id="btn-pause-resume" class="menu-btn primary" type="button">RESUME DRIVING</button>
+            <button id="btn-pause-reset" class="menu-btn" type="button">RESET JOURNEY</button>
+            <button id="btn-pause-settings" class="menu-btn" type="button">SETTINGS</button>
+            <button id="btn-pause-quit" class="menu-btn" type="button">EXIT TO MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MISSION RESULT & 100-PT SCORING SCREEN -->
+      <section id="result-screen" class="overlay-screen" aria-labelledby="result-title">
+        <div class="modal-panel wide">
+          <div class="modal-top-bar">
+            <div>
+              <span class="section-tag">ECRL DRIVER PERFORMANCE EVALUATION</span>
+              <h2 id="result-title">Mission Complete</h2>
+            </div>
+            <div id="result-rating-pill" class="rating-badge">PLATINUM MASTER CAPTAIN</div>
+          </div>
+
+          <div class="result-grid">
+            <div class="score-hero-box">
+              <div class="score-circle">
+                <span id="result-final-score" class="score-big mono-val">96</span>
+                <span class="score-outof">/ 100</span>
+              </div>
+              <div id="result-breakdown-bars" class="breakdown-bars"></div>
+            </div>
+
+            <div class="result-stats-box">
+              <h3>Operational Telemetry</h3>
+              <div id="result-telemetry-list" class="telemetry-grid"></div>
+              <h3>Penalties &amp; Remarks</h3>
+              <ul id="result-penalties-list" class="penalties-list"></ul>
+            </div>
+          </div>
+
+          <div class="result-actions">
+            <button id="btn-result-retry" class="ghost-btn" type="button">↻ RETRY MISSION</button>
+            <button id="btn-result-menu" class="ghost-btn" type="button">MAIN MENU</button>
+            <button id="btn-result-next" class="cta-btn" type="button">CONTINUE TO NEXT MISSION →</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
